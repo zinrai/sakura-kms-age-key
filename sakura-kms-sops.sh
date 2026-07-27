@@ -9,7 +9,7 @@ Usage: sakura-kms-sops.sh [sops arguments...]
 A bridge tool between sakura-kms and sops for age key management.
 
 Environment Variables (required):
-  SAKURACLOUD_KMS_KEY_FILE          Encrypted age key file path
+  SAKURA_KMS_KEY_FILE               Encrypted age key file path
 
 Examples:
   sakura-kms-sops.sh edit secrets.yaml
@@ -25,18 +25,20 @@ if [[ $# -eq 0 ]] || [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
 fi
 
 # Validation
-if [[ -z "$SAKURACLOUD_KMS_KEY_FILE" ]]; then
-    echo "Error: SAKURACLOUD_KMS_KEY_FILE environment variable is not set" >&2
+KEY_FILE="$SAKURA_KMS_KEY_FILE"
+
+if [[ -z "$KEY_FILE" ]]; then
+    echo "Error: SAKURA_KMS_KEY_FILE environment variable is not set" >&2
     usage
 fi
 
-if [[ ! -f "$SAKURACLOUD_KMS_KEY_FILE" ]]; then
-    echo "Error: Age key file not found: $SAKURACLOUD_KMS_KEY_FILE" >&2
+if [[ ! -f "$KEY_FILE" ]]; then
+    echo "Error: Age key file not found: $KEY_FILE" >&2
     exit 1
 fi
 
 # Export SOPS_AGE_KEY_CMD
-export SOPS_AGE_KEY_CMD="sh -c 'sakura-kms decrypt -output /dev/stdout < $SAKURACLOUD_KMS_KEY_FILE 2>/dev/null'"
+export SOPS_AGE_KEY_CMD="sh -c 'sakura-kms decrypt < $KEY_FILE 2>/dev/null'"
 
 # Execute sops with all arguments
 exec sops "$@"

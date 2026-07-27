@@ -29,7 +29,7 @@ This way, SAKURA Cloud KMS becomes the central key management system, while SOPS
 Set the age key file path:
 
 ```bash
-$ export SAKURACLOUD_KMS_KEY_FILE="age-key.kms.enc"
+$ export SAKURA_KMS_KEY_FILE="age-key.kms.enc"
 ```
 
 ## Usage
@@ -69,7 +69,7 @@ $ age-keygen -o age-key.txt
 ### 2. Encrypt the age secret key with SAKURA Cloud KMS
 
 ```bash
-$ cat age-key.txt | sakura-kms encrypt -output age-key.kms.enc
+$ sakura-kms encrypt < age-key.txt > age-key.kms.enc
 ```
 
 ### 3. Configure sops to use the age public key
